@@ -13,6 +13,14 @@
         <section class="auth-card">
             <h2 class="auth-card-title">Log in to Amanah</h2>
 
+            @if ($errors->any())
+                <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.85rem;">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
             <form action="{{ url('/login') }}" method="POST">
                 @csrf
 
@@ -24,6 +32,7 @@
                         name="email"
                         class="form-control"
                         placeholder="you@example.com"
+                        value="{{ old('email') }}"
                         required
                     >
                 </div>
@@ -48,7 +57,7 @@
                 </div>
 
                 <label class="remember-row">
-                    <input type="checkbox" name="remember">
+                    <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
                     <span>Remember me</span>
                 </label>
 

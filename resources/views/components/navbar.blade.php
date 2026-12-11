@@ -14,8 +14,16 @@
         </div>
 
         <div class="nav-actions">
-            <a href="{{ url('/login') }}" class="nav-login">Log in</a>
-            <a href="{{ url('/register') }}" class="btn btn-primary">Create account</a>
+            @auth
+                <span class="nav-login" style="cursor: default;">{{ auth()->user()->name }}</span>
+                <form action="{{ url('/logout') }}" method="POST" style="display: inline;">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">Log out</button>
+                </form>
+            @else
+                <a href="{{ url('/login') }}" class="nav-login">Log in</a>
+                <a href="{{ url('/register') }}" class="btn btn-primary">Create account</a>
+            @endauth
         </div>
     </div>
 </header>

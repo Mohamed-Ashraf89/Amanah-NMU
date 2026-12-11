@@ -1,154 +1,93 @@
 @extends('layouts.app')
 
-@section('title', 'Item Details & Claim — amanah')
+@section('title', $item->title . ' — amanah')
 
 @section('content')
     @php
-        $itemsCatalog = [
-            1 => [
-                'category' => 'IDs & Cards',
-                'status' => 'Available',
-                'title' => 'University student ID',
-                'ref' => 'AMN-2048',
-                'partial_id' => '•••• •••• 4821',
-                'location' => 'Central Library',
-                'location_sub' => 'Reading hall, ground floor',
-                'date_found' => '18 May 2025',
-                'about' => 'A university student ID card in a clear cardholder, found near the reading tables. The card is safe and in good condition. Please describe the name and university on the card to verify ownership.',
-            ],
-            2 => [
-                'category' => 'Electronics',
-                'status' => 'Available',
-                'title' => 'Black USB Flash Drive 64GB',
-                'ref' => 'AMN-2091',
-                'partial_id' => 'Serial ending in ••89',
-                'location' => 'Engineering Building',
-                'location_sub' => 'Computer Lab 2, second floor',
-                'date_found' => '21 May 2025',
-                'about' => 'A matte black USB flash drive found plugged into a lab workstation. Describe the color of the lanyard or a folder name inside to verify ownership.',
-            ],
-            3 => [
-                'category' => 'Wallets & Keys',
-                'status' => 'Available',
-                'title' => 'Brown Leather Wallet',
-                'ref' => 'AMN-2114',
-                'partial_id' => 'Tag #W-305',
-                'location' => 'Central Plaza',
-                'location_sub' => 'Near main seating area',
-                'date_found' => '24 May 2025',
-                'about' => 'A bifold brown leather wallet kept safely after being found near the benches. Share distinguishing details such as card slots or an inner mark.',
-            ],
-        ];
-
-        $item = $itemsCatalog[$itemId ?? 1] ?? $itemsCatalog[1];
+        $isOwner = auth()->check() && isset($item->user_id) && (int) $item->user_id === (int) auth()->id();
     @endphp
 
-    <div class="breadcrumb-trail">
-        <a href="{{ url('/') }}">Find an item</a> / <span>{{ $item['ref'] }}</span>
+    <div style="margin-bottom: 16px;">
+        <a href="{{ url('/') }}" style="font-size: 0.8rem; font-weight: 600; color: var(--nmu-slate);">← Back to search</a>
     </div>
 
-    <div class="report-header">
-        <h1>A familiar item. One step closer.</h1>
-        <p>Check the details and tell the finder why this item belongs to you.</p>
-    </div>
+    @if (session('status'))
+        <div class="manage-section-card" style="padding: 12px 16px; margin-bottom: 16px; border-color: var(--nmu-red-border); background: var(--nmu-red-soft); color: var(--nmu-red); font-size: 0.82rem; font-weight: 600;">
+            {{ session('status') }} — <a href="{{ url('/my-items') }}" style="text-decoration: underline;">Track status in My items</a>
+        </div>
+    @endif
 
-    <div class="details-layout">
-        {{-- Left Column: Item Details --}}
-        <div>
-            <section class="detail-card">
-                <div class="detail-top-row">
-                    <span class="detail-category">{{ $item['category'] }}</span>
-                    <span class="status-badge-available">{{ $item['status'] }}</span>
-                </div>
-
-                <h2 class="detail-title">{{ $item['title'] }}</h2>
-
-                <div class="reference-box">
-                    <div class="reference-label">ITEM REFERENCE</div>
-                    <div class="reference-code">{{ $item['ref'] }}</div>
-                    <div class="reference-sub">Personal ID {{ $item['partial_id'] }}</div>
-                </div>
-
-                <div class="detail-meta-grid">
-                    <div>
-                        <div class="meta-label">FOUND LOCATION</div>
-                        <div class="meta-value">{{ $item['location'] }}</div>
-                        <div class="meta-sub">{{ $item['location_sub'] }}</div>
-                    </div>
-
-                    <div>
-                        <div class="meta-label">DATE FOUND</div>
-                        <div class="meta-value">{{ $item['date_found'] }}</div>
-                        <div class="meta-sub">Reference: {{ $item['ref'] }}</div>
-                    </div>
-                </div>
-
-                <h3 class="about-title">About this item</h3>
-                <p class="about-text">{{ $item['about'] }}</p>
-            </section>
-
-            <div class="safe-return-card">
-                <h4>A safe return starts with care.</h4>
-                <p>Verify ownership before arranging a handover. Choose a public place to meet.</p>
-            </div>
+    <div class="manage-section-card">
+        <div class="match-card-top" style="margin-bottom: 10px;">
+            <span class="match-code">{{ $item->reference_code }} · {{ $item->category }}</span>
+            <span class="status-pill {{ $item->status === 'Available' ? 'status-available' : ($item->status === 'Pending Claim' ? 'status-pending' : 'status-claimed') }}">
+                {{ $item->status }}
+            </span>
         </div>
 
-        {{-- Right Column: Claim Form --}}
-        <div>
-            <section class="detail-card">
-                <h2 class="form-section-title" style="font-size: 1.25rem; margin-bottom: 4px;">Is this yours?</h2>
-                <p class="form-section-sub">Send a request to the finder with a detail that helps prove ownership.</p>
+        <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--nmu-ink); margin-bottom: 8px;">{{ $item->title }}</h1>
+        <p style="font-size: 0.84rem; color: var(--nmu-muted); margin-bottom: 16px;">
+            {{ $item->location }} @if($item->location_detail) · {{ $item->location_detail }} @endif · Found on {{ $item->found_date?->format('d M Y') }}
+        </p>
 
-                <form action="{{ url('/items/' . ($itemId ?? 1) . '/claim') }}" method="POST">
+        <p style="font-size: 0.9rem; color: var(--nmu-slate); line-height: 1.6; margin-bottom: 8px;">
+            {{ $item->description }}
+        </p>
+
+        @if ($isOwner)
+            <div style="margin-top: 14px; display: flex; gap: 10px;">
+                <a href="{{ url('/items/' . $item->id . '/edit') }}" class="btn btn-secondary">Edit item</a>
+                <a href="{{ url('/my-items') }}" class="btn btn-secondary">Manage in My items</a>
+            </div>
+        @endif
+    </div>
+
+    @unless ($isOwner)
+        <section class="manage-section-card">
+            <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--nmu-ink); margin-bottom: 14px;">Submit a claim request</h2>
+
+            @if ($errors->any())
+                <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.85rem;">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if ($item->status === 'Claimed')
+                <p style="font-size: 0.85rem; color: var(--nmu-muted);">
+                    This item has already been returned and marked as <strong>Claimed</strong>.
+                </p>
+            @elseif (!auth()->check())
+                <p style="font-size: 0.86rem; color: var(--nmu-slate); margin-bottom: 12px;">
+                    Please log in or create an account to submit a claim and get notified when the finder reviews it.
+                </p>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url('/login') }}" class="btn btn-primary">Log in to claim →</a>
+                    <a href="{{ url('/register') }}" class="btn btn-secondary">Register</a>
+                </div>
+            @else
+                <form action="{{ url('/items/' . $item->id . '/claim') }}" method="POST">
                     @csrf
 
                     <div class="form-group">
-                        <label for="claimer_name" class="form-label">Your full name <span class="req-star">*</span></label>
-                        <input
-                            type="text"
-                            id="claimer_name"
-                            name="claimer_name"
-                            class="form-control"
-                            placeholder="Enter your full name"
-                            required
-                        >
+                        <label for="claimer_name" class="form-label">Your full name</label>
+                        <input type="text" id="claimer_name" name="claimer_name" class="form-control" value="{{ old('claimer_name', auth()->user()->name) }}" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="claimer_contact" class="form-label">Email or phone <span class="req-star">*</span></label>
-                        <input
-                            type="text"
-                            id="claimer_contact"
-                            name="claimer_contact"
-                            class="form-control"
-                            placeholder="How can the finder reach you?"
-                            required
-                        >
+                        <label for="claimer_contact" class="form-label">Contact (Email or Phone)</label>
+                        <input type="text" id="claimer_contact" name="claimer_contact" class="form-control" value="{{ old('claimer_contact', auth()->user()->email) }}" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="verification_detail" class="form-label">Ownership verification <span class="req-star">*</span></label>
-                        <textarea
-                            id="verification_detail"
-                            name="verification_detail"
-                            class="form-textarea"
-                            placeholder="Tell us the name on the card, the university, or another identifying detail."
-                            required
-                        ></textarea>
-                        <p class="form-hint">Only share what is needed to verify the item.</p>
+                        <label for="verification_detail" class="form-label">Verification details (to prove ownership)</label>
+                        <textarea id="verification_detail" name="verification_detail" rows="3" class="form-control" required>{{ old('verification_detail') }}</textarea>
                     </div>
 
-                    <div class="claim-notice-box">
-                        Your request will be reviewed before the item is marked as claimed.
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-full">Submit claim request →</button>
+                    <button type="submit" class="btn btn-primary">Submit claim request →</button>
                 </form>
-            </section>
-
-            <div class="back-link-row">
-                Not your item? <a href="{{ url('/') }}">Back to all items ↗</a>
-            </div>
-        </div>
-    </div>
+            @endif
+        </section>
+    @endunless
 @endsection

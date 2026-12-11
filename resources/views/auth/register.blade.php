@@ -13,6 +13,14 @@
         <section class="auth-card">
             <h2 class="auth-card-title">Create your account</h2>
 
+            @if ($errors->any())
+                <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.85rem;">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
             <form action="{{ url('/register') }}" method="POST">
                 @csrf
 
@@ -24,6 +32,7 @@
                         name="name"
                         class="form-control"
                         placeholder="Your full name"
+                        value="{{ old('name') }}"
                         required
                     >
                 </div>
@@ -36,6 +45,7 @@
                         name="email"
                         class="form-control"
                         placeholder="you@example.com"
+                        value="{{ old('email') }}"
                         required
                     >
                 </div>
@@ -48,6 +58,7 @@
                         name="phone"
                         class="form-control"
                         placeholder="e.g. +20 100 000 0000"
+                        value="{{ old('phone') }}"
                         required
                     >
                 </div>

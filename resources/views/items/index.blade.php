@@ -3,56 +3,6 @@
 @section('title', 'Home & Quick ID Search — amanah')
 
 @section('content')
-    @php
-        $categories = ['IDs & Cards', 'Documents', 'Wallets & Keys', 'Electronics', 'Bags', 'Other'];
-        $selectedCategory = request('category');
-        $query = trim((string) request('q', ''));
-        $hasSubmittedSearch = request()->has('q') || request()->has('category');
-        $hasDraftInput = ($query !== '') || (!empty($selectedCategory));
-
-        $sampleItems = [
-            [
-                'id' => 1,
-                'code' => 'ID / 01',
-                'title' => 'University student ID',
-                'category' => 'IDs & Cards',
-                'status' => 'Available',
-                'ref' => 'AMN-2048',
-                'location' => 'Central Library · Reading hall',
-                'date' => '18 May',
-            ],
-            [
-                'id' => 2,
-                'code' => 'EL / 02',
-                'title' => 'Black USB Flash Drive 64GB',
-                'category' => 'Electronics',
-                'status' => 'Available',
-                'ref' => 'AMN-2091',
-                'location' => 'Engineering Building · Lab 2',
-                'date' => '21 May',
-            ],
-            [
-                'id' => 3,
-                'code' => 'WL / 03',
-                'title' => 'Brown Leather Wallet',
-                'category' => 'Wallets & Keys',
-                'status' => 'Available',
-                'ref' => 'AMN-2114',
-                'location' => 'Central Plaza · Main seating',
-                'date' => '24 May',
-            ],
-        ];
-
-        $matches = collect($sampleItems)->filter(function ($item) use ($selectedCategory, $query) {
-            $catOk = empty($selectedCategory) || ($item['category'] === $selectedCategory);
-            $qOk = ($query === '')
-                || str_contains(strtolower($item['title']), strtolower($query))
-                || str_contains(strtolower($item['ref']), strtolower($query))
-                || str_contains(strtolower($item['location']), strtolower($query));
-            return $catOk && $qOk;
-        })->values();
-    @endphp
-
     <section class="hero-grid">
         <div>
             <p class="hero-eyebrow">LOST & FOUND, WITH CARE</p>
@@ -160,17 +110,17 @@
                     <article class="match-card">
                         <div>
                             <div class="match-card-top">
-                                <span class="match-code">{{ $match['code'] }}</span>
-                                <span class="status-badge-available">{{ $match['status'] }}</span>
+                                <span class="match-code">{{ $match->reference_code }}</span>
+                                <span class="status-badge-available">{{ $match->status }}</span>
                             </div>
-                            <div class="match-cat-label">{{ $match['category'] }}</div>
-                            <h3 class="match-title">{{ $match['title'] }}</h3>
-                            <p class="match-location">{{ $match['location'] }}</p>
+                            <div class="match-cat-label">{{ $match->category }}</div>
+                            <h3 class="match-title">{{ $match->title }}</h3>
+                            <p class="match-location">{{ $match->location }}</p>
                         </div>
 
                         <div class="match-card-footer">
-                            <span>{{ $match['ref'] }} · {{ $match['date'] }}</span>
-                            <a href="{{ url('/items/' . $match['id']) }}" class="match-link">View details & claim →</a>
+                            <span>{{ $match->reference_code }} · {{ $match->found_date?->format('d M') }}</span>
+                            <a href="{{ url('/items/' . $match->id) }}" class="match-link">View details & claim →</a>
                         </div>
                     </article>
                 @endforeach
